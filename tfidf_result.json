@@ -1,0 +1,12 @@
+{
+  "method": "TF-IDF (1-2 gram) + LogisticRegression",
+  "train_size": 1000,
+  "test_size": 200,
+  "seconds": 0.11,
+  "result": {
+    "accuracy": 0.955,
+    "precision": 0.9504950495049505,
+    "recall": 0.96,
+    "f1": 0.9552238805970149
+  }
+}

@@ -20,14 +20,20 @@
 |---|---|---|---|---|
 | 微調前 | 74.0% | 75.5% | 71.0% | 0.732 |
 | LoRA 微調後 | 99.0% | 99.0% | 99.0% | 0.990 |
+| TF-IDF＋邏輯迴歸（對照組） | 95.5% | 95.0% | 96.0% | 0.955 |
 
-- 在 RTX 4060 Laptop（8 GB）上訓練約 3.5 分鐘。
-- 同樣設定跑了兩次，結果一樣。
-- 完整數值見 `result.json`。
+- LoRA 在 RTX 4060 Laptop（8 GB）上訓練約 3.5 分鐘。同樣設定跑了兩次，結果一樣。
+- 對照組使用相同的訓練集與測試集（`tfidf_baseline.py`），在 CPU 上 0.1 秒就訓練完。
+- 完整數值見 `result.json`、`tfidf_result.json`。
+
+觀察：
+- 傳統方法已經有 95.5%。LoRA 在同一個測試集上錯 2 則，傳統方法錯 9 則。
+- 傳統方法分錯的多半是用字很口語、不像廣告的垃圾簡訊；另外有幾則正常簡訊，因為含有 call、please、sensitive information 這類常出現在廣告裡的詞，被誤判成垃圾簡訊。
+- LLM 看得懂整句話的意思，這類情況處理得比較好；但訓練和推論的成本都高出很多。如果只是要分辨垃圾簡訊，傳統方法已經夠用。
 
 限制：
-- 測試集只有 200 筆，99% 等於錯 2 筆；spam 比例（50%）也比真實簡訊高。
-- 還沒和 TF-IDF＋邏輯迴歸這類傳統方法比較，也還沒分析錯的是哪幾則。
+- 測試集只有 200 筆，兩者差 7 則，還需要更大的測試集確認；spam 比例（50%）也比真實簡訊高。
+- 還沒列出 LoRA 分錯的那 2 則簡訊來分析。
 
 ## 遇到的問題
 
@@ -45,6 +51,7 @@ pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 pip install -r requirements.txt
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 python lora_spam.py
+python tfidf_baseline.py
 ```
 
 倒數第二行要印出 `2.5.1+cu121 True`。執行後會輸出 `result.json`，LoRA 權重存在 `lora_spam_out/`。
